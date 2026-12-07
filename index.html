@@ -198,7 +198,7 @@
     </div>
 
     <div class="card">
-      <div class="card-hdr"><span>📈 Entregas de RDC — Últimos 7 Dias (F1)</span></div>
+      <div class="card-hdr"><span>📈 Entregas de RDC — Últimos 7 Dias</span></div>
       <div id="boxBars7" class="bars7"></div>
     </div>
 
@@ -273,23 +273,6 @@
     </div>
   </div>
 
-  <!-- ==================== VIEW 4: CRONOGRAMA PB & RB ==================== -->
-  <div id="view_crono" class="hidden">
-    <div class="card">
-      <div class="card-hdr"><span>🏭 Visão Geral das Caldeiras</span></div>
-      <div id="boxCronoFull"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><span>🏗️ Avanço por Disciplina</span></div>
-      <div class="chips">
-        <button class="chip active" id="chipCrRB" onclick="setCaldCrono('RB')">🔥 Caldeira RB</button>
-        <button class="chip" id="chipCrPB" onclick="setCaldCrono('PB')">⚡ Caldeira PB</button>
-      </div>
-      <div id="boxCronoDiscs"></div>
-    </div>
-  </div>
-
 </div>
 
 <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
@@ -298,7 +281,6 @@
   <button class="nav-btn" id="nav_efetivo" onclick="abrirAba('efetivo')"><span class="ico">👥</span>Efetivo</button>
   <button class="nav-btn" id="nav_rdc" onclick="abrirAba('rdc')"><span class="ico">📋</span>RDCs</button>
   <button class="nav-btn" id="nav_enc" onclick="abrirAba('enc')"><span class="ico">👷</span>Encarreg.</button>
-  <button class="nav-btn" id="nav_crono" onclick="abrirAba('crono')"><span class="ico">📅</span>PB &amp; RB</button>
 </div>
 
 <div id="toast" class="toast hidden"></div>
@@ -335,7 +317,7 @@ function toast(msg, ms = 2800) {
 }
 
 function abrirAba(nome) {
-  ["resumo", "efetivo", "rdc", "enc", "crono"].forEach(a => {
+  ["resumo", "efetivo", "rdc", "enc"].forEach(a => {
     document.getElementById("view_" + a).classList.toggle("hidden", a !== nome);
     document.getElementById("nav_" + a).classList.toggle("active", a === nome);
   });
@@ -440,11 +422,12 @@ function renderizarResumo() {
   document.getElementById("kImpSub").textContent = imps.length ? "Requer atenção no campo" : "Sem desvios críticos";
 
   const calds = (DADOS.cronograma && DADOS.cronograma.caldeiras) || [];
-  document.getElementById("lblCronoDt").textContent = calds.length && calds[0].data_status ? ("Status: " + fmtDataBR(calds[0].data_status)) : "";
+  const hojeIsoCr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.getElementById("lblCronoDt").textContent = calds.filter(c => c.data_status).map(c => c.caldeira + ": " + fmtDataBR(c.data_status) + (String(c.data_status).slice(0, 10) > hojeIsoCr ? " ⚠️ data futura" : "")).join(" · ");
   renderizarCronoCard(calds, "boxCronoResumo");
 
   // Barras ultimos 7 dias F1
-  const d7 = rdc.ultimos_7_dias_f1 || [];
+  const d7 = (rdc.ultimos_7_dias && rdc.ultimos_7_dias.length) ? rdc.ultimos_7_dias : (rdc.ultimos_7_dias_f1 || []);
   const max7 = Math.max(1, ...d7.map(x => x.qtd));
   document.getElementById("boxBars7").innerHTML = d7.length
     ? d7.map(x => `
@@ -562,6 +545,7 @@ function renderizarRdcs() {
 }
 
 function renderizarCrono() {
+  if (!document.getElementById("boxCronoFull")) return;
   const cr = DADOS.cronograma || {};
   renderizarCronoCard(cr.caldeiras || [], "boxCronoFull");
 
