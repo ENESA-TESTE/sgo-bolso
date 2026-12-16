@@ -494,6 +494,33 @@ function renderizarEfetivo() {
   `).join("");
 }
 
+async function verFotoRdc(btn) {
+  if (!API_URL || !navigator.onLine) { toast("🟠 Precisa de internet para ver a foto."); return; }
+  const txt = btn.textContent;
+  btn.textContent = "⏳ Abrindo foto..."; btn.disabled = true;
+  try {
+    const qs = "action=foto&enc=" + encodeURIComponent(btn.dataset.enc) + "&criado=" + encodeURIComponent(btn.dataset.criado) + "&data=" + encodeURIComponent(btn.dataset.data);
+    const resp = await fetch(API_URL + (API_URL.indexOf("?") >= 0 ? "&" : "?") + qs, { method: "GET", redirect: "follow" });
+    const j = await resp.json();
+    if (!j || !j.ok) { toast("⚠️ " + ((j && j.erro) || "Foto indisponível.")); return; }
+    let ov = document.getElementById("fotoOverlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "fotoOverlay";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.93);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;";
+      ov.onclick = () => ov.remove();
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '<div style="color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;text-align:center;">📷 ' + esc(btn.dataset.enc) + ' · ' + esc(fmtDataBR(btn.dataset.data)) + '</div>' +
+      '<img src="' + j.img + '" alt="Foto de campo do RDC" style="max-width:100%;max-height:80vh;border-radius:10px;">' +
+      '<div style="color:#cbd5e1;font-size:12px;margin-top:10px;">Toque para fechar</div>';
+  } catch (e) {
+    toast("⚠️ Não foi possível abrir a foto agora.");
+  } finally {
+    btn.textContent = txt; btn.disabled = false;
+  }
+}
+
 function renderizarRdcs() {
   const rdc = DADOS.rdc || {};
   const sel = document.getElementById("selDataRdc");
@@ -531,6 +558,7 @@ function renderizarRdcs() {
           </div>
           <div style="font-size:12.5px;color:#1e293b;">${esc(r.atividade || "Sem descrição")}</div>
           ${r.status && r.status.indexOf("ASSINADO") >= 0 ? '<div style="margin-top:5px;"><span class="badge badge-ok">✍️ Assinado Digitalmente</span></div>' : ''}
+          ${r.foto ? `<div style="margin-top:6px;"><button class="chip" onclick="verFotoRdc(this)" data-enc="${esc(r.encarregado)}" data-criado="${esc(r.criado || '')}" data-data="${esc(r.data || '')}">📷 Ver foto</button></div>` : ''}
         </div>
       `).join("")
     : '<div style="font-size:12px;color:var(--muted);">Nenhum RDC registrado para esta data/filtro.</div>';
