@@ -259,6 +259,7 @@
     <div class="card">
       <div class="card-hdr"><span>👷 Encarregados por Local</span><span id="lblQtdEnc" class="badge">0</span></div>
       <div class="chips" id="chipsLocalEnc"></div>
+      <div class="chips" id="chipsTurnoEnc"></div>
       <input id="txtBuscaEnc" type="search" placeholder="🔎 Buscar encarregado..." oninput="buscaEnc=this.value;renderizarEncarregados()"
         style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin-bottom:8px;">
       <div id="boxResumoEnc" style="font-size:12.5px;color:#475569;margin-bottom:6px;"></div>
@@ -293,6 +294,7 @@ const CACHE_KEY = "sgo_bolso_cache_v1";
 let DADOS = SNAPSHOT_EMBED;
 let filtroCaldRdc = "TODAS";
 let filtroLocalEnc = "TODOS";
+let filtroTurnoEnc = "TODOS";
 let filtroRdcEnc = "TODOS";
 let buscaEnc = "";
 let filtroCaldCrono = "RB";
@@ -604,6 +606,16 @@ function renderizarEncarregados() {
   ["Todos", "Sem", "Com"].forEach(k => document.getElementById("chipEnc" + k).classList.toggle("active", filtroRdcEnc === k.toUpperCase()));
 
   let filt = filtroLocalEnc === "TODOS" ? lista : lista.filter(e => e.local === filtroLocalEnc);
+  const turnosBase = ["1º TURNO", "2º TURNO", "3º TURNO", "NOTURNO"];
+  const turnosExtra = Array.from(new Set(filt.map(e => e.turno || "SEM TURNO"))).filter(t => turnosBase.indexOf(t) < 0);
+  const temTurno = lista.some(e => e.turno);
+  document.getElementById("chipsTurnoEnc").innerHTML = !temTurno ? "" : ["TODOS"].concat(turnosBase, turnosExtra).map(t => {
+    const n = t === "TODOS" ? filt.length : filt.filter(e => (e.turno || "SEM TURNO") === t).length;
+    if (t !== "TODOS" && t !== filtroTurnoEnc && !n) return "";
+    const rot = t === "TODOS" ? "🕐 Todos os turnos" : t === "NOTURNO" ? "🌙 Noturno" : t === "SEM TURNO" ? "❔ Sem turno" : t.replace(" TURNO", " turno");
+    return `<button class="chip ${t === filtroTurnoEnc ? 'active' : ''}" onclick="filtroTurnoEnc='${t}';renderizarEncarregados()">${rot} (${n})</button>`;
+  }).join("");
+  if (filtroTurnoEnc !== "TODOS") filt = filt.filter(e => (e.turno || "SEM TURNO") === filtroTurnoEnc);
   const q = (buscaEnc || "").trim().toUpperCase();
   if (q) filt = filt.filter(e => (e.encarregado + " " + e.disciplina).toUpperCase().indexOf(q) >= 0);
   const comRdc = filt.filter(e => e.rdc_enviado).length;
@@ -620,7 +632,7 @@ function renderizarEncarregados() {
     <div class="rdc-item">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
         <strong style="font-size:13px;">👷 ${esc(e.encarregado)}</strong>
-        <span class="badge">${esc(e.local)}</span>
+        <span class="badge">${esc(e.local)}${e.turno ? ' · ' + esc(e.turno) : ''}</span>
       </div>
       <div style="font-size:12px;color:#475569;margin-top:3px;">${esc(e.disciplina)}${e.coordenador && e.coordenador !== '-' ? ' · ' + esc(e.coordenador) : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;">
