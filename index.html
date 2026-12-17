@@ -267,6 +267,7 @@
         <button class="chip" id="chipEncTodos" onclick="filtroRdcEnc='TODOS';renderizarEncarregados()">Todos</button>
         <button class="chip" id="chipEncSem" onclick="filtroRdcEnc='SEM';renderizarEncarregados()">⏳ Sem RDC</button>
         <button class="chip" id="chipEncCom" onclick="filtroRdcEnc='COM';renderizarEncarregados()">✅ Com RDC</button>
+        <button class="chip" id="chipCobrarGrupo" onclick="cobrarNoGrupo()" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;">📲 Cobrar no grupo</button>
       </div>
     </div>
     <div class="card">
@@ -304,6 +305,18 @@ function fmtBR(v, d = 1) {
   return n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function fmtInt(v) { return Math.round(Number(v || 0)).toLocaleString("pt-BR"); }
+// 📲 Lembrete geral para o grupo do WhatsApp (sem nomes e sem quantidade)
+function cobrarNoGrupo() {
+  const NL = String.fromCharCode(10);
+  const hoje = new Date(), amanha = new Date(hoje.getTime() + 86400000);
+  const dm = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+  const msg = "📋 *Lembrete RDC — " + dm(hoje) + "*" + NL +
+    "Quem ainda não enviou o RDC de hoje, mande pelo RDC Web até as *8h de amanhã (" + dm(amanha) + ")*. ✅" + NL + NL +
+    "👉 https://enesa-teste.github.io/rdc-web/";
+  try { if (navigator.clipboard) navigator.clipboard.writeText(msg); } catch (e) {}
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  toast("📲 Mensagem pronta! Escolha o grupo dos encarregados e envie.");
+}
 function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function fmtDataBR(iso) {
   if (!iso || iso.length < 10) return iso || "-";
