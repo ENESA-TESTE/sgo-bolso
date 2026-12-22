@@ -407,8 +407,8 @@ function renderizarCronoCard(lista, targetId) {
         </div>
         <div class="prog-bar-bg"><div class="prog-bar-fill ${cor}" style="width:${Math.min(c.pct_avanco, 100)}%;"></div></div>
         <div class="prog-meta">
-          <span>Conq: <strong>${fmtBR(c.hh_conquistado, 0)} HH</strong> / ${fmtBR(c.hh_previsto, 0)} HH</span>
-          <span>Saldo: ${fmtBR(c.hh_saldo, 0)} HH</span>
+          <span>Conq: <strong>${fmtBR(c.hh_conquistado, 0)} PTS</strong> / ${fmtBR(c.hh_previsto, 0)} PTS</span>
+          <span>Saldo: ${fmtBR(c.hh_saldo, 0)} PTS</span>
         </div>
       </div>
     `;
@@ -609,7 +609,7 @@ function renderizarCrono() {
             </div>
             <div class="prog-bar-bg"><div class="prog-bar-fill ${cor}" style="width:${Math.min(d.pct_avanco, 100)}%;"></div></div>
             <div class="prog-meta">
-              <span>${fmtBR(d.hh_conquistado, 0)} / ${fmtBR(d.hh_previsto, 0)} HH</span>
+              <span>${fmtBR(d.hh_conquistado, 0)} / ${fmtBR(d.hh_previsto, 0)} PTS</span>
               <span>${d.atrasadas > 0 ? '⚠️ ' + d.atrasadas + ' atras.' : '✅ Em dia'}</span>
             </div>
           </div>
@@ -623,7 +623,7 @@ function compartilharResumoWhatsApp() {
   const rdc = DADOS.rdc || {};
   const regs = rdc.registros_dia || [];
   const calds = (DADOS.cronograma && DADOS.cronograma.caldeiras) || [];
-  const txtCrono = calds.map(c => "• " + c.caldeira + ": *" + fmtBR(c.pct_avanco, 1) + "%* (" + fmtBR(c.hh_conquistado, 0) + " / " + fmtBR(c.hh_previsto, 0) + " HH)").join("\n");
+  const txtCrono = calds.map(c => "• " + c.caldeira + ": *" + fmtBR(c.pct_avanco, 1) + "%* (" + fmtBR(c.hh_conquistado, 0) + " / " + fmtBR(c.hh_previsto, 0) + " PTS)").join("\n");
   const imps = regs.filter(r => r.problemas && r.problemas.trim());
 
   const msg =
